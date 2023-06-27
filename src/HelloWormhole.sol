@@ -33,9 +33,7 @@ contract HelloWormhole is IWormholeReceiver {
         string memory greeting
     ) public payable {
         uint256 cost = quoteCrossChainGreeting(targetChain);
-
-        require(msg.value >= cost);
-
+        require(msg.value == cost);
         wormholeRelayer.sendPayloadToEvm{value: cost}(
             targetChain,
             targetAddress,
@@ -43,11 +41,6 @@ contract HelloWormhole is IWormholeReceiver {
             0, // no receiver value needed since we're just passing a message
             GAS_LIMIT
         );
-
-        if (msg.value > cost) {
-            (bool success, ) = msg.sender.call{value: msg.value - cost}("");
-            require(success, "Returning excess funds failed");
-        }
     }
 
     function receiveWormholeMessages(
